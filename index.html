@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تطبيق إدارة المصاريف المتقدم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --border-subtle: #d1d5db;
+  --accent: #2563eb;
+}
+body.dark {
+  --bg: #020617;
+  --bg-card: #020617;
+  --bg-input: #020617;
+  --text-main: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border-subtle: #1f2937;
+  --accent: #38bdf8;
+}
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  margin: 0;
+  padding: 16px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.app {
+  max-width: 1150px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 20px 22px 28px;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.15);
+}
+h1 { text-align: center; margin-top: 0; font-size: 22px; }
+h2 { margin-top: 24px; margin-bottom: 10px; font-size: 18px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: block;
+}
+input, select, button {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 14px;
+  background: var(--bg-input);
+  color: var(--text-main);
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+button {
+  cursor: pointer;
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+}
+button.secondary {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+}
+button.small {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+button.full {
+  width: 100%;
+}
+button:hover {
+  filter: brightness(1.05);
+}
+.card {
+  background: color-mix(in srgb, var(--bg-card) 90%, #ffffff 10%);
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+}
+.card-title {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.card-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+.card-note {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 13px;
+}
+th, td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+}
+th {
+  background: color-mix(in srgb, var(--bg-card) 92%, #ffffff 8%);
+  font-weight: 600;
+}
+.tag {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: #eef2ff;
+  color: #3730a3;
+}
+body.dark .tag {
+  background: #1d283a;
+  color: #c7d2fe;
+}
+.small { font-size: 12px; color: var(--text-muted); }
+.footer {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+canvas {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 6px;
+}
+.section-box {
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  padding: 12px 12px 14px;
+  margin-top: 8px;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.section-title {
+  font-weight: 600;
+}
+.pill {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: color-mix(in srgb, var(--bg-card) 80%, #e5e7eb 20%);
+}
+body.dark .pill {
+  background: #0f172a;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toolbar" style="margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h1 style="margin:0;">تطبيق إدارة المصاريف المتقدم</h1>
+      <span class="badge">يمكن تثبيته كتطبيق جوال (PWA)</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button id="themeToggleBtn" class="small secondary">🌙 وضع ليلي</button>
+      <button id="printBtn" class="small secondary">🖨️ طباعة تقرير</button>
+    </div>
+  </div>
+
+  <!-- 1. الراتب والملخص -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">١. الراتب وفلترة الشهر</div>
+      <div class="small">اختر شهرًا لعرض ملخصه، أو اتركه فارغًا لعرض كل الفترة.</div>
+    </div>
+    <div class="grid" style="margin-top:8px;">
+      <div>
+        <label for="salaryInput">الراتب الشهري الأساسي (ر.س)</label>
+        <input type="number" id="salaryInput" min="0" step="0.01" />
+      </div>
+      <div>
+        <label for="monthFilter">اختيار الشهر</label>
+        <input type="month" id="monthFilter" />
+      </div>
+      <div>
+        <label>إجراءات</label>
+        <div class="grid">
+          <button id="saveSalaryBtn">حفظ الراتب</button>
+          <button id="clearAllBtn" class="secondary">إعادة تعيين كل البيانات</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">إجمالي الدخل في الفترة المحددة</div>
+        <div class="card-value" id="totalIncomeDisplay">0 ر.س</div>
+        <div class="card-note">يشمل الراتب + أي دخل إضافي.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">إجمالي المصاريف في الفترة المحددة</div>
+        <div class="card-value" id="totalExpensesDisplay">0 ر.س</div>
+        <div class="card-note">كل ما تم صرفه في الشهر المحدد.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">الصافي المتبقي</div>
+        <div class="card-value" id="balanceDisplay">0 ر.س</div>
+        <div class="card-note" id="balanceNote">الدخل ناقص المصاريف.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">نسبة التوفير من الدخل</div>
+        <div class="card-value" id="savingRateDisplay">0%</div>
+        <div class="card-note">الهدف: محاولة رفع النسبة مع الوقت.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. إضافة دخل -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">٢. إضافة دخل</div>
+      <span class="pill">مثال: مكافأة، عمل حر، دخل إضافي</span>
+    </div>
+    <div class="grid" style="margin-top:8px%;">
+      <div>
+        <label for="incomeDate">التاريخ</label>
+        <input type="date" id="incomeDate" />
+      </div>
+      <div>
+        <label for="incomeAmount">المبلغ (ر.س)</label>
+        <input type="number" id="incomeAmount" min="0" step="0.01" />
+      </div>
+      <div>
+        <label for="incomeDesc">وصف (اختياري)</label>
+        <input type="text" id="incomeDesc" placeholder="مثال: مكافأة، عمل إضافي..." />
+      </div>
+    </div>
+    <button id="addIncomeBtn" style="margin-top:10px;">➕ إضافة الدخل</button>
+  </section>
+
+  <!-- 3. إضافة مصروف -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">٣. إضافة مصروف</div>
+      <span class="pill">سجّل أي مصروف أولًا بأول</span>
+    </div>
+    <div class="grid" style="margin-top:8px;">
+      <div>
+        <label for="expenseDate">التاريخ</label>
+        <input type="date" id="expenseDate" />
+      </div>
+      <div>
+        <label for="expenseCategory">الفئة</label>
+        <select id="expenseCategory">
+          <option value="">-- اختر الفئة --</option>
+          <option>المواد الغذائية</option>
+          <option>المواصلات</option>
+          <option>الإيجار</option>
+          <option>الفواتير (كهرباء، ماء، جوال، إنترنت)</option>
+          <option>الاشتراكات</option>
+          <option>الطلعات - وجبات رئيسية</option>
+          <option>الطلعات - قهوة</option>
+          <option>الكافيهات والحلويات</option>
+          <option>الترفيه (سينما، مباريات، فعاليات)</option>
+          <option>المشتريات الشخصية</option>
+          <option>غسيل الملابس</option>
+          <option>السيارة - بنزين</option>
+          <option>السيارة - صيانة / قطع</option>
+          <option>السيارة - غيار زيت</option>
+          <option>السيارة - تأمين / استمارة</option>
+          <option>الصحة</option>
+          <option>التعليم</option>
+          <option>المنزل</option>
+          <option>التحويلات العائلية</option>
+          <option>الادخار / الاستثمار</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+      <div>
+        <label for="expenseAmount">المبلغ (ر.س)</label>
+        <input type="number" id="expenseAmount" min="0" step="0.01" />
+      </div>
+      <div>
+        <label for="expenseDesc">وصف (اختياري)</label>
+        <input type="text" id="expenseDesc" placeholder="مثال: بنزين، غداء، تذكرة سينما..." />
+      </div>
+    </div>
+    <button id="addExpenseBtn" style="margin-top:10px;">➖ إضافة المصروف</button>
+    <div class="small" style="margin-top:4px;">
+      تلميح: كل ما سجّلت المصاريف أولًا بأول، صار ملخصك واقعي أكثر.
+    </div>
+  </section>
+
+  <!-- 4. آخر الحركات -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">٤. آخر الحركات في الفترة المحددة</div>
+      <span class="small">يعرض أحدث ٣٠ حركة (دخل + مصروف)</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>النوع</th>
+          <th>الفئة</th>
+          <th>الوصف</th>
+          <th>المبلغ (ر.س)</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="clearHistoryBtn" class="secondary small">🧹 حذف كل الحركات</button>
+    </div>
+  </section>
+
+  <!-- 5. ملخص حسب الفئة + قسم السيارة -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">٥. ملخص حسب الفئة + مصاريف السيارة</div>
+      <span class="small">البيانات تعتمد على الشهر المحدد في الأعلى.</span>
+    </div>
+    <div class="grid" style="margin-top:8px;">
+      <div>
+        <div class="small" style="margin-bottom:4px;">ملخص المصاريف حسب الفئة</div>
+        <table>
+          <thead>
+            <tr>
+              <th>الفئة</th>
+              <th>إجمالي المصاريف (ر.س)</th>
+            </tr>
+          </thead>
+          <tbody id="categoryBody"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="small" style="margin-bottom:4px;">ملخص خاص بمصاريف السيارة</div>
+        <table>
+          <thead>
+            <tr>
+              <th>البند</th>
+              <th>الإجمالي (ر.س)</th>
+            </tr>
+          </thead>
+          <tbody id="carBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. الرسوم البيانية -->
+  <section class="section-box">
+    <div class="section-header">
+      <div class="section-title">٦. الرسوم البيانية</div>
+      <span class="small">تساعدك تعرف سلوك الصرف بسهولة.</span>
+    </div>
+    <div class="charts">
+      <div>
+        <div class="small" style="margin-bottom:4px;">توزيع المصاريف حسب الفئة</div>
+        <canvas id="pieChart" height="260"></canvas>
+      </div>
+      <div>
+        <div class="small" style="margin-bottom:4px;">المصاريف اليومية (آخر ٣٠ يوم من الفترة المحددة)</div>
+        <canvas id="barChart" height="260"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    كل البيانات محفوظة محليًا على جهازك (localStorage). لتشغيله كتطبيق جوال، استضف الملفات على موقع https ثم استخدم "إضافة إلى الشاشة الرئيسية" من المتصفح.
+  </div>
+</div>
+
+<script>
+// تسجيل Service Worker للتطبيق كتطبيق جوال (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function(err) {
+      console.log('SW registration failed', err);
+    });
+  });
+}
+
+const STORAGE_KEY = "advancedArabicFinance_v1";
+const THEME_KEY = "advancedArabicFinance_theme";
+
+let state = (() => {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return { salary: 0, history: [] };
+  try { 
+    const parsed = JSON.parse(raw);
+    return { salary: parsed.salary || 0, history: parsed.history || [] };
+  } catch { 
+    return { salary: 0, history: [] };
+  }
+})();
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// Theme handling
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+const savedTheme = localStorage.getItem(THEME_KEY);
+if (savedTheme === "dark") {
+  document.body.classList.add("dark");
+  themeToggleBtn.textContent = "☀️ وضع نهاري";
+}
+themeToggleBtn.addEventListener("click", () => {
+  const isDark = document.body.classList.toggle("dark");
+  localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+  themeToggleBtn.textContent = isDark ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+});
+
+// Elements
+const salaryInput = document.getElementById("salaryInput");
+const monthFilter = document.getElementById("monthFilter");
+const saveSalaryBtn = document.getElementById("saveSalaryBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+const printBtn = document.getElementById("printBtn");
+
+const incomeDate = document.getElementById("incomeDate");
+const incomeAmount = document.getElementById("incomeAmount");
+const incomeDesc = document.getElementById("incomeDesc");
+const addIncomeBtn = document.getElementById("addIncomeBtn");
+
+const expenseDate = document.getElementById("expenseDate");
+const expenseCategory = document.getElementById("expenseCategory");
+const expenseAmount = document.getElementById("expenseAmount");
+const expenseDesc = document.getElementById("expenseDesc");
+const addExpenseBtn = document.getElementById("addExpenseBtn");
+
+const totalIncomeDisplay = document.getElementById("totalIncomeDisplay");
+const totalExpensesDisplay = document.getElementById("totalExpensesDisplay");
+const balanceDisplay = document.getElementById("balanceDisplay");
+const balanceNote = document.getElementById("balanceNote");
+const savingRateDisplay = document.getElementById("savingRateDisplay");
+
+const historyBody = document.getElementById("historyBody");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+const categoryBody = document.getElementById("categoryBody");
+const carBody = document.getElementById("carBody");
+
+const pieCanvas = document.getElementById("pieChart");
+const barCanvas = document.getElementById("barChart");
+
+let pieChartInstance = null;
+let barChartInstance = null;
+
+function formatCurrency(value) {
+  const num = Number(value) || 0;
+  return num.toFixed(2) + " ر.س";
+}
+
+function getMonthKey(dateStr) {
+  if (!dateStr || dateStr.length < 7) return "";
+  return dateStr.slice(0, 7); // "YYYY-MM"
+}
+
+function getFilteredHistory() {
+  const monthVal = monthFilter.value;
+  if (!monthVal) return state.history;
+  return state.history.filter(op => getMonthKey(op.date) === monthVal);
+}
+
+function recalcAndRender() {
+  const filtered = getFilteredHistory();
+  const monthVal = monthFilter.value;
+  const monthSalary = Number(state.salary) || 0;
+  let incomeTotal = monthSalary;
+  let expenseTotal = 0;
+
+  const sorted = filtered.slice().sort((a,b) => (a.date || "").localeCompare(b.date || ""));
+  const recent = sorted.slice(-30).reverse();
+
+  historyBody.innerHTML = "";
+  if (recent.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "small";
+    cell.textContent = monthVal ? "لا توجد حركات في هذا الشهر حتى الآن." : "لا توجد حركات مسجلة حتى الآن.";
+    row.appendChild(cell);
+    historyBody.appendChild(row);
+  } else {
+    for (const op of recent) {
+      const tr = document.createElement("tr");
+      const typeText = op.type === "income" ? "دخل" : "مصروف";
+      const catText = op.type === "income" ? "-" : (op.category || "-");
+      tr.innerHTML = `
+        <td>${op.date || "-"}</td>
+        <td>${typeText}</td>
+        <td>${catText}</td>
+        <td>${op.desc || ""}</td>
+        <td>${formatCurrency(op.amount)}</td>
+      `;
+      historyBody.appendChild(tr);
+    }
+  }
+
+  for (const op of filtered) {
+    if (op.type === "income") incomeTotal += Number(op.amount) || 0;
+    else expenseTotal += Number(op.amount) || 0;
+  }
+
+  const balance = incomeTotal - expenseTotal;
+  const savingRate = incomeTotal > 0 ? (balance / incomeTotal) * 100 : 0;
+
+  totalIncomeDisplay.textContent = formatCurrency(incomeTotal);
+  totalExpensesDisplay.textContent = formatCurrency(expenseTotal);
+  balanceDisplay.textContent = formatCurrency(balance);
+  savingRateDisplay.textContent = savingRate.toFixed(1) + "%";
+
+  if (balance < 0) {
+    balanceNote.textContent = "تحذير: مصاريفك في هذه الفترة أعلى من دخلك.";
+    balanceDisplay.style.color = "#b91c1c";
+  } else {
+    balanceNote.textContent = "حاول زيادة المبلغ المتبقي شهريًا لرفع نسبة التوفير.";
+    balanceDisplay.style.color = "";
+  }
+
+  renderCategorySummary(filtered);
+  renderCarSummary(filtered);
+  updateCharts(filtered);
+}
+
+function renderCategorySummary(filtered) {
+  categoryBody.innerHTML = "";
+  const totals = {};
+  for (const op of filtered) {
+    if (op.type !== "expense") continue;
+    const cat = op.category || "أخرى";
+    totals[cat] = (totals[cat] || 0) + (Number(op.amount) || 0);
+  }
+  const entries = Object.entries(totals).sort((a,b) => b[1] - a[1]);
+  if (entries.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 2;
+    td.className = "small";
+    td.textContent = "لا توجد مصاريف في الفترة المحددة.";
+    tr.appendChild(td);
+    categoryBody.appendChild(tr);
+    return;
+  }
+  for (const [cat, val] of entries) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${cat}</td>
+      <td>${formatCurrency(val)}</td>
+    `;
+    categoryBody.appendChild(tr);
+  }
+}
+
+function renderCarSummary(filtered) {
+  carBody.innerHTML = "";
+  const carKeys = [
+    "السيارة - بنزين",
+    "السيارة - صيانة / قطع",
+    "السيارة - غيار زيت",
+    "السيارة - تأمين / استمارة"
+  ];
+  const totals = {};
+  for (const key of carKeys) totals[key] = 0;
+  for (const op of filtered) {
+    if (op.type !== "expense") continue;
+    if (carKeys.includes(op.category)) {
+      totals[op.category] += Number(op.amount) || 0;
+    }
+  }
+  const entries = Object.entries(totals).filter(([,v]) => v > 0);
+  if (entries.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 2;
+    td.className = "small";
+    td.textContent = "لا توجد مصاريف سيارة في الفترة المحددة.";
+    tr.appendChild(td);
+    carBody.appendChild(tr);
+    return;
+  }
+  for (const [cat, val] of entries) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${cat}</td>
+      <td>${formatCurrency(val)}</td>
+    `;
+    carBody.appendChild(tr);
+  }
+}
+
+function updateCharts(filtered) {
+  const catTotals = {};
+  const dateTotals = {};
+
+  for (const op of filtered) {
+    if (op.type !== "expense") continue;
+    const amt = Number(op.amount) || 0;
+    const cat = op.category || "أخرى";
+    catTotals[cat] = (catTotals[cat] || 0) + amt;
+    if (op.date) {
+      dateTotals[op.date] = (dateTotals[op.date] || 0) + amt;
+    }
+  }
+
+  const catLabels = Object.keys(catTotals);
+  const catValues = Object.values(catTotals);
+
+  const datesAll = Object.keys(dateTotals).sort();
+  const dates = datesAll.slice(-30);
+  const dateValues = dates.map(d => dateTotals[d]);
+
+  if (pieChartInstance) pieChartInstance.destroy();
+  if (barChartInstance) barChartInstance.destroy();
+
+  if (catLabels.length > 0) {
+    pieChartInstance = new Chart(pieCanvas, {
+      type: "pie",
+      data: {
+        labels: catLabels,
+        datasets: [{
+          data: catValues,
+          backgroundColor: [
+            "#1d4ed8","#16a34a","#fb923c","#f97316","#0ea5e9",
+            "#6366f1","#22c55e","#eab308","#f97316","#f43f5e",
+            "#a855f7","#14b8a6","#64748b","#d946ef","#06b6d4"
+          ]
+        }]
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+    });
+  } else {
+    pieCanvas.getContext("2d").clearRect(0, 0, pieCanvas.width, pieCanvas.height);
+  }
+
+  if (dates.length > 0) {
+    barChartInstance = new Chart(barCanvas, {
+      type: "bar",
+      data: {
+        labels: dates,
+        datasets: [{
+          label: "المصاريف اليومية (ر.س)",
+          data: dateValues,
+          backgroundColor: "#2563eb"
+        }]
+      },
+      options: {
+        scales: {
+          x: { ticks: { maxRotation: 90, minRotation: 45 } },
+          y: { beginAtZero: true }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  } else {
+    barCanvas.getContext("2d").clearRect(0, 0, barCanvas.width, barCanvas.height);
+  }
+}
+
+// Init fields
+salaryInput.value = state.salary || 0;
+const today = new Date().toISOString().slice(0,10);
+incomeDate.value = today;
+expenseDate.value = today;
+
+// Events
+saveSalaryBtn.addEventListener("click", () => {
+  const val = Number(salaryInput.value || "0");
+  if (val < 0) {
+    alert("الراتب لا يمكن أن يكون أقل من صفر.");
+    return;
+  }
+  state.salary = val;
+  saveState();
+  recalcAndRender();
+});
+
+addIncomeBtn.addEventListener("click", () => {
+  const date = incomeDate.value;
+  const amount = Number(incomeAmount.value || "0");
+  const desc = incomeDesc.value.trim();
+  if (!date || !amount || amount <= 0) {
+    alert("الرجاء إدخال تاريخ ومبلغ صحيح للدخل.");
+    return;
+  }
+  state.history.push({
+    type: "income",
+    date,
+    amount,
+    desc
+  });
+  saveState();
+  incomeAmount.value = "";
+  incomeDesc.value = "";
+  recalcAndRender();
+});
+
+addExpenseBtn.addEventListener("click", () => {
+  const date = expenseDate.value;
+  const amount = Number(expenseAmount.value || "0");
+  const cat = expenseCategory.value;
+  const desc = expenseDesc.value.trim();
+  if (!date || !amount || amount <= 0) {
+    alert("الرجاء إدخال تاريخ ومبلغ صحيح للمصروف.");
+    return;
+  }
+  if (!cat) {
+    alert("الرجاء اختيار الفئة.");
+    return;
+  }
+  state.history.push({
+    type: "expense",
+    date,
+    amount,
+    category: cat,
+    desc
+  });
+  saveState();
+  expenseAmount.value = "";
+  expenseDesc.value = "";
+  recalcAndRender();
+});
+
+clearAllBtn.addEventListener("click", () => {
+  if (!confirm("هل أنت متأكد من حذف كل البيانات (الراتب + الحركات)؟")) return;
+  state = { salary: 0, history: [] };
+  saveState();
+  salaryInput.value = 0;
+  recalcAndRender();
+});
+
+clearHistoryBtn.addEventListener("click", () => {
+  if (!confirm("هل تريد حذف كل الحركات (الدخل + المصاريف) مع إبقاء الراتب؟")) return;
+  state.history = [];
+  saveState();
+  recalcAndRender();
+});
+
+monthFilter.addEventListener("change", recalcAndRender);
+printBtn.addEventListener("click", () => window.print());
+
+// First render
+recalcAndRender();
+</script>
+</body>
+</html>
